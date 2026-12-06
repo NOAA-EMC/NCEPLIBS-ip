@@ -211,6 +211,14 @@ foreach(kind ${kinds})
   target_compile_definitions(tst_gdswzd_grib1_${kind} PRIVATE "LSIZE=${kind_definition}")
   target_link_libraries(tst_gdswzd_grib1_${kind} ip::ip_${kind})
 
+  if(CMAKE_Fortran_COMPILER_ID STREQUAL "Flang" AND UNIX AND NOT APPLE)
+    # C-linked tests need Flang's runtime directories at run time.
+    foreach(c_test test_ip_version_c tst_ncep_post_arakawa tst_gdswzd_grib1 tst_gdswzd_grib2)
+      set_property(TARGET ${c_test}_${kind} APPEND PROPERTY BUILD_RPATH
+        "${CMAKE_Fortran_IMPLICIT_LINK_DIRECTORIES}")
+    endforeach()
+  endif()
+
   add_executable(test_scalar_grib1_${kind} test_scalar_grib1.F90)
   add_executable(test_vector_grib1_${kind} test_vector_grib1.F90)
   target_link_libraries(test_scalar_grib1_${kind} PRIVATE test_library_grib1_${kind})
