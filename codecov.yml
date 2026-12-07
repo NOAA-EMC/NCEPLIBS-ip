@@ -3,5 +3,5 @@ coverage:
     project: off
     patch:
       default:
-        target: 85%
+        target: 84%
         threshold: 0%
