@@ -27,8 +27,8 @@ jobs:
   developer:
     runs-on: ubuntu-latest
     env:
-      FC: gfortran-13
-      CC: gcc-13
+      FC: gfortran
+      CC: gcc
 
     steps:
 
@@ -62,7 +62,7 @@ jobs:
         cmake --build ip/build --parallel 2 --verbose
     
     - name: test
-      run: ctest --test-dir ip/build -j2 --verbose --output-on-failure --rerun-failed
+      run: ctest --test-dir ip/build -j2 --verbose --output-on-failure --rerun-failed -L NO_INPUT_DATA
 
     - name: run-gcovr
       run: gcovr -r ip -v  --html-details  --exclude ip/tests --exclude ip/build/CMakeFiles --print-summary -o test-coverage.html
