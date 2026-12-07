@@ -35,8 +35,7 @@ jobs:
     - name: Install Dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install doxygen libopenblas-dev
-        python3 -m pip install gcovr
+        sudo apt-get install doxygen libopenblas-dev gcovr
 
     - name: checkout
       uses: actions/checkout@v4
