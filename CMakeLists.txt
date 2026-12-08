@@ -106,7 +106,6 @@ endif()
 
 # If doxygen documentation we enabled, build it.
 if(ENABLE_DOCS)
-  find_package(Doxygen REQUIRED)
   set(abs_top_srcdir "${CMAKE_SOURCE_DIR}")
   add_subdirectory(docs)
 endif()

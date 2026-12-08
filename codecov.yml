@@ -1,0 +1,7 @@
+coverage:
+  status:
+    project: off
+    patch:
+      default:
+        target: 84%
+        threshold: 0%

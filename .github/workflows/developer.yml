@@ -27,16 +27,15 @@ jobs:
   developer:
     runs-on: ubuntu-latest
     env:
-      FC: gfortran-13
-      CC: gcc-13
+      FC: gfortran
+      CC: gcc
 
     steps:
 
     - name: Install Dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install doxygen libopenblas-dev
-        python3 -m pip install gcovr==7.2
+        sudo apt-get install libopenblas-dev gcovr
 
     - name: checkout
       uses: actions/checkout@v4
@@ -53,7 +52,6 @@ jobs:
       run: |
         if [ ! -f testfiles.tgz ]; then wget --no-verbose https://ftp.emc.ncep.noaa.gov/static_files/public/NCEPLIBS-ip/ip-test-data-20241230.tgz -O testfiles.tgz ; fi
         cmake -S ip -B ip/build \
-          -DENABLE_DOCS=YES \
           -DOPENMP=ON \
           -DCMAKE_Fortran_FLAGS="--coverage -fsanitize=address -Werror -Wno-error=maybe-uninitialized" \
           -DCMAKE_C_FLAGS="-fsanitize=address -Werror" \
@@ -63,10 +61,21 @@ jobs:
         cmake --build ip/build --parallel 2 --verbose
     
     - name: test
-      run: ctest --test-dir ip/build -j2 --verbose --output-on-failure --rerun-failed
+      run: ctest --test-dir ip/build -j2 --verbose --output-on-failure --no-tests=error
 
     - name: run-gcovr
       run: gcovr -r ip -v  --html-details  --exclude ip/tests --exclude ip/build/CMakeFiles --print-summary -o test-coverage.html
+
+    - name: Generate coverage report
+      working-directory: ip
+      run: gcovr -r . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
+
+    - name: Save coverage report
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: coverage-report
+        path: ip/coverage.xml
+        if-no-files-found: error
 
     - name: upload-test-coverage
       uses: actions/upload-artifact@v4
@@ -76,8 +85,9 @@ jobs:
               *.html 
               *.css
 
-    - uses: actions/upload-artifact@v4
-      with:
-        name: docs
-        path: |
-          ip/build/docs/html
+  validate-coverage:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: developer
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-coverage.yaml@develop
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
