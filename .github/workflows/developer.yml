@@ -27,16 +27,15 @@ jobs:
   developer:
     runs-on: ubuntu-latest
     env:
-      FC: gfortran-13
-      CC: gcc-13
+      FC: gfortran
+      CC: gcc
 
     steps:
 
     - name: Install Dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install libopenblas-dev
-        pipx install gcovr==7.2
+        sudo apt-get install libopenblas-dev gcovr
 
     - name: checkout
       uses: actions/checkout@v4
@@ -65,11 +64,11 @@ jobs:
       run: ctest --test-dir ip/build -j2 --verbose --output-on-failure --no-tests=error
 
     - name: run-gcovr
-      run: gcovr --gcov-executable gcov-13 -r ip -v  --html-details  --exclude ip/tests --exclude ip/build/CMakeFiles --print-summary -o test-coverage.html
+      run: gcovr -r ip -v  --html-details  --exclude ip/tests --exclude ip/build/CMakeFiles --print-summary -o test-coverage.html
 
     - name: Generate coverage report
       working-directory: ip
-      run: gcovr --gcov-executable gcov-13 -r . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
+      run: gcovr -r . --xml-pretty --exclude tests --exclude build/CMakeFiles -o coverage.xml build
 
     - name: Save coverage report
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
