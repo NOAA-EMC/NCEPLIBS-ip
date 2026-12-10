@@ -9,6 +9,13 @@ file(STRINGS "VERSION" pVersion)
 # Set up the cmake project.
 project(ip VERSION ${pVersion} LANGUAGES C Fortran)
 
+if(CMAKE_C_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC")
+  message(WARNING "NVHPC compiler support is experimental and is not officially supported.")
+endif()
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
+  message(WARNING "Clang/Flang compiler support is experimental and is not officially supported.")
+endif()
+
 # Load GNU standard install paths.
 include(GNUInstallDirs)
 
@@ -80,7 +87,7 @@ elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^(Flang)$")
   set(fortran_d_flags "-fdefault-real-8")
   set(fortran_8_flags "-fdefault-integer-8 -fdefault-real-8")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "^(NVHPC)$")
-   set(CMAKE_Fortran_FLAGS "-g -cpp ${CMAKE_Fortran_FLAGS}")
+   set(CMAKE_Fortran_FLAGS "-g -cpp -Kieee -Mnofma ${CMAKE_Fortran_FLAGS}")
    set(CMAKE_Fortran_FLAGS_DEBUG "-O0")
    set(fortran_d_flags "-r8")
    set(fortran_8_flags "-i8 -r8")
